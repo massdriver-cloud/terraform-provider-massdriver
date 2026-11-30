@@ -135,7 +135,7 @@ func resourceStashEntry() *schema.Resource {
 			ValidateFunc: validation.IntBetween(0, stashMaxTTL),
 		},
 		"immutable": {
-			Description: "When `true`, the server refuses a second write to the key. A change to any argument of an immutable entry deletes the entry and writes it again. Defaults to `false`.",
+			Description: "When `true`, the server refuses a second write to the key. A change to any argument of an immutable entry, or setting `immutable` on an existing entry, deletes the entry and writes it again. Defaults to `false`.",
 			Type:        schema.TypeBool,
 			Optional:    true,
 			Default:     false,
@@ -307,9 +307,10 @@ func resourceStashEntryCustomizeDiff(_ context.Context, d *schema.ResourceDiff, 
 	}
 
 	if d.Id() != "" {
-		// The server refuses a write to an immutable entry, so a change
-		// deletes the entry and writes it again.
-		if wasImmutable, _ := d.GetChange("immutable"); wasImmutable.(bool) {
+		// The server refuses an immutable write over a live entry, whether
+		// the entry or the write is immutable, so the change deletes the
+		// entry and writes it again.
+		if wasImmutable, isImmutable := d.GetChange("immutable"); wasImmutable.(bool) || isImmutable.(bool) {
 			for _, k := range stashWritableFields {
 				if d.HasChange(k) {
 					if err := d.ForceNew(k); err != nil {

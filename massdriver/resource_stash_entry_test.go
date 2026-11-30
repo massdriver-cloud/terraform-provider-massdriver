@@ -410,13 +410,12 @@ func TestStashEntryPlanAfterServerMadeEntrySensitive(t *testing.T) {
 	}
 }
 
-// A mutable entry can become immutable in place: the write that sets the
-// flag is not refused.
-func TestStashEntryPlanMakesEntryImmutableInPlace(t *testing.T) {
+// The server refuses an immutable write over a live entry, even a mutable one.
+func TestStashEntryPlanReplacesEntryMadeImmutable(t *testing.T) {
 	diff := planStashEntry(t, baseStashState(nil),
 		map[string]any{"project": "ecomm", "key": "release", "value": "v1", "immutable": true})
-	if diff == nil || diff.RequiresNew() {
-		t.Fatalf("got diff %v, want an in-place update", diff)
+	if diff == nil || !diff.RequiresNew() {
+		t.Fatalf("got diff %v, want a replacement", diff)
 	}
 }
 

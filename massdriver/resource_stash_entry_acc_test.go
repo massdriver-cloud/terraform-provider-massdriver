@@ -46,8 +46,8 @@ func TestAccStashEntry_basic(t *testing.T) {
 					resource.TestCheckResourceAttr("data.massdriver_stash_entries.test", "keys.0", "db/hostname"),
 				),
 			},
-			// An immutable entry is written again on change. An in-place
-			// write would be refused by the server.
+			// The server refuses an immutable write over a live entry, so
+			// both setting immutable and changing an immutable entry replace.
 			{
 				Config: testAccStashEntryConfig(project, `
   value     = "v1"
