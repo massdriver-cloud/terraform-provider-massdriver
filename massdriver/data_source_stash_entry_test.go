@@ -2,12 +2,26 @@ package massdriver
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/massdriver-cloud/massdriver-sdk-go/massdriver/gql"
 	"github.com/massdriver-cloud/massdriver-sdk-go/massdriver/platform/stash"
 )
+
+func TestDataSourceStashEntryReadMissingSaysWhatIsMissing(t *testing.T) {
+	fake := &fakeStash{getErr: fmt.Errorf("get stash entry: graphql: errors[0].extensions.code NOT_FOUND: %w", gql.ErrNotFound)}
+	d := schema.TestResourceDataRaw(t, dataSourceStashEntry().Schema, map[string]any{
+		"instance": "ecomm-prod-db",
+		"key":      "ami-id",
+	})
+	diags := dataSourceStashEntryRead(t.Context(), d, &ProviderClient{Stash: fake})
+	if !diags.HasError() || diags[0].Summary != `stash entry "ami-id" not found in instance ecomm-prod-db: it does not exist or has expired` {
+		t.Errorf("got %v, want a plain not-found message", diags)
+	}
+}
 
 func TestDataSourceStashEntryReadJSON(t *testing.T) {
 	fake := &fakeStash{getResp: &stash.Entry{

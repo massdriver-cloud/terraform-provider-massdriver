@@ -472,3 +472,27 @@ func TestStashEntryPlanMarksSensitive(t *testing.T) {
 		t.Fatalf("got diff %v, want sensitive planned as true", diff)
 	}
 }
+
+func TestStashEntryPlanRejectsSensitiveWellKnownKey(t *testing.T) {
+	r := resourceStashEntry()
+	_, err := r.Diff(t.Context(), nil, terraform.NewResourceConfigRaw(map[string]any{
+		"instance": "ecomm-prod-db", "key": "md/v1/health", "sensitive_value": "healthy",
+	}), &ProviderClient{})
+	if err == nil || err.Error() != "md/v1/health is a well-known key and cannot be sensitive: set value, not sensitive_value" {
+		t.Errorf("got %v, want the well-known key error", err)
+	}
+}
+
+func TestStashEntryImportSetsTTLDefault(t *testing.T) {
+	r := resourceStashEntry()
+	d := r.TestResourceData()
+	d.SetId("instance:ecomm-prod-db/db/hostname")
+
+	out, err := r.Importer.StateContext(t.Context(), d, &ProviderClient{})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := out[0].State().Attributes["ttl"]; got != "0" {
+		t.Errorf("ttl = %q, want 0 so an imported entry plans no ttl change", got)
+	}
+}
