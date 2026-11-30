@@ -45,6 +45,6 @@ release:
   github:
     owner: "massdriver-cloud"
     name: "terraform-provider-massdriver"
-  draft: true
+  draft: false
 changelog:
   disable: true
