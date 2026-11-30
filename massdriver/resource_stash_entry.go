@@ -297,9 +297,16 @@ func resourceStashEntryImport(_ context.Context, d *schema.ResourceData, _ any) 
 	}
 	d.Set(string(scope.Kind), scope.ID)
 	d.Set("key", key)
+	// The API does not return the TTL. Without this, state holds null and
+	// the next change to the entry also shows ttl being added.
+	d.Set("ttl", 0)
 	d.SetId(stashEntryID(scope, key))
 	return []*schema.ResourceData{d}, nil
 }
+
+// stashWellKnownPrefix starts the keys the server checks against a widget
+// schema. The server refuses a sensitive entry under it.
+const stashWellKnownPrefix = "md/"
 
 func resourceStashEntryCustomizeDiff(_ context.Context, d *schema.ResourceDiff, _ any) error {
 	if err := validateStashJSONValue(d); err != nil {
@@ -326,6 +333,9 @@ func resourceStashEntryCustomizeDiff(_ context.Context, d *schema.ResourceDiff, 
 	sensitive := d.Get("sensitive_value").(string) != ""
 	if raw := d.GetRawConfig(); !raw.IsNull() && raw.Type().IsObjectType() {
 		sensitive = !raw.GetAttr("sensitive_value").IsNull()
+	}
+	if sensitive && d.NewValueKnown("key") && strings.HasPrefix(d.Get("key").(string), stashWellKnownPrefix) {
+		return fmt.Errorf("sensitive_value cannot be set for key %q: keys that start with %s cannot be sensitive; use value", d.Get("key").(string), stashWellKnownPrefix)
 	}
 	if d.Get("sensitive").(bool) != sensitive {
 		return d.SetNew("sensitive", sensitive)

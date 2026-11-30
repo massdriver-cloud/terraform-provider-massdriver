@@ -3,9 +3,11 @@ package massdriver
 import (
 	"context"
 	"encoding/json"
+	"errors"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/massdriver-cloud/massdriver-sdk-go/massdriver/gql"
 	"github.com/massdriver-cloud/massdriver-sdk-go/massdriver/platform/stash"
 )
 
@@ -92,6 +94,9 @@ func dataSourceStashEntryRead(ctx context.Context, d *schema.ResourceData, meta 
 	key := d.Get("key").(string)
 
 	entry, err := pc.Stash.Get(ctx, scope, key)
+	if errors.Is(err, gql.ErrNotFound) {
+		return diag.Errorf("stash entry %s not found", stashEntryID(scope, key))
+	}
 	if err != nil {
 		return diag.FromErr(err)
 	}

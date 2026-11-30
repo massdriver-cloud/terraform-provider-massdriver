@@ -2,10 +2,12 @@ package massdriver
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/massdriver-cloud/massdriver-sdk-go/massdriver/gql"
 	"github.com/massdriver-cloud/massdriver-sdk-go/massdriver/platform/stash"
 )
 
@@ -70,6 +72,21 @@ func TestDataSourceStashEntryReadMissingFails(t *testing.T) {
 	})
 	if diags := dataSourceStashEntryRead(t.Context(), d, &ProviderClient{Stash: fake}); !diags.HasError() {
 		t.Error("got no error, want the missing entry reported")
+	}
+}
+
+func TestDataSourceStashEntryReadNotFoundMessage(t *testing.T) {
+	fake := &fakeStash{getErr: fmt.Errorf("get stash entry ami-id in instance:ecomm-prod-db: input:3:2: alphaStashEntry Stash entry not found: %w", gql.ErrNotFound)}
+	d := schema.TestResourceDataRaw(t, dataSourceStashEntry().Schema, map[string]any{
+		"instance": "ecomm-prod-db",
+		"key":      "ami-id",
+	})
+	diags := dataSourceStashEntryRead(t.Context(), d, &ProviderClient{Stash: fake})
+	if !diags.HasError() {
+		t.Fatal("got no error, want the missing entry reported")
+	}
+	if got, want := diags[0].Summary, "stash entry instance:ecomm-prod-db/ami-id not found"; got != want {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 

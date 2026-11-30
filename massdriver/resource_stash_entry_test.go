@@ -336,6 +336,9 @@ func TestStashEntryImport(t *testing.T) {
 	if got.Get("environment") != "ecomm-prod" || got.Get("key") != "md/v1/links" {
 		t.Errorf("got environment %q key %q", got.Get("environment"), got.Get("key"))
 	}
+	if v := got.State().Attributes["ttl"]; v != "0" {
+		t.Errorf("got ttl %q in imported state, want \"0\" so a later change does not also show ttl added", v)
+	}
 
 	d.SetId("ecomm-prod/md/v1/links")
 	if _, err := r.Importer.StateContext(t.Context(), d, &ProviderClient{}); err == nil || !strings.Contains(err.Error(), "<kind>:<scope-id>/<key>") {
@@ -470,5 +473,24 @@ func TestStashEntryPlanMarksSensitive(t *testing.T) {
 	diff := planStashEntry(t, baseStashState(nil), map[string]any{"project": "ecomm", "key": "release", "sensitive_value": "v1"})
 	if diff == nil || diff.Attributes["sensitive"] == nil || diff.Attributes["sensitive"].New != "true" {
 		t.Fatalf("got diff %v, want sensitive planned as true", diff)
+	}
+}
+
+func TestStashEntryPlanRejectsSensitiveWellKnownKey(t *testing.T) {
+	r := resourceStashEntry()
+	_, err := r.Diff(t.Context(), nil, terraform.NewResourceConfigRaw(map[string]any{
+		"instance": "ecomm-prod-api", "key": "md/v1/urls", "format": "JSON", "sensitive_value": `{"app_url":"https://x.example"}`,
+	}), &ProviderClient{})
+	if err == nil || !strings.Contains(err.Error(), "sensitive_value") || !strings.Contains(err.Error(), "md/v1/urls") {
+		t.Errorf("got %v, want an error naming sensitive_value and the key", err)
+	}
+}
+
+func TestStashEntryPlanAllowsSensitiveOtherKey(t *testing.T) {
+	r := resourceStashEntry()
+	if _, err := r.Diff(t.Context(), nil, terraform.NewResourceConfigRaw(map[string]any{
+		"instance": "ecomm-prod-api", "key": "kubeconfig", "sensitive_value": "s3cret",
+	}), &ProviderClient{}); err != nil {
+		t.Errorf("unexpected error: %v", err)
 	}
 }
