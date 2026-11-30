@@ -71,7 +71,7 @@ resource "massdriver_stash_entry" "kubeconfig" {
 - `deployment` (String) UUID of the deployment whose stash holds the entry. Inside a bundle deployment, this is the `MASSDRIVER_DEPLOYMENT_ID` environment variable. Set exactly one of `project`, `environment`, `component`, `instance`, or `deployment`.
 - `environment` (String) Identifier of the environment whose stash holds the entry, such as `ecomm-prod`. Set exactly one of `project`, `environment`, `component`, `instance`, or `deployment`.
 - `format` (String) How the value is read: `TEXT` or `JSON`. A `JSON` value must be a JSON object. Defaults to `TEXT`.
-- `immutable` (Boolean) When `true`, the server refuses a second write to the key. A change to any argument of an immutable entry deletes the entry and writes it again. Defaults to `false`.
+- `immutable` (Boolean) When `true`, the server refuses a second write to the key. A change to any argument of an immutable entry, or setting `immutable` on an existing entry, deletes the entry and writes it again. Defaults to `false`.
 - `instance` (String) Identifier of the instance whose stash holds the entry, such as `ecomm-prod-db`. Set exactly one of `project`, `environment`, `component`, `instance`, or `deployment`.
 - `label` (String) A name for the entry, up to 255 characters. An entry with a label shows as a row on the Metadata panels. A label is not encrypted, so do not put secrets in it.
 - `project` (String) Identifier of the project whose stash holds the entry, such as `ecomm`. Set exactly one of `project`, `environment`, `component`, `instance`, or `deployment`.
