@@ -297,6 +297,8 @@ func resourceStashEntryImport(_ context.Context, d *schema.ResourceData, _ any) 
 	}
 	d.Set(string(scope.Kind), scope.ID)
 	d.Set("key", key)
+	// The API does not return the TTL. Without this, every import plans a ttl change.
+	d.Set("ttl", 0)
 	d.SetId(stashEntryID(scope, key))
 	return []*schema.ResourceData{d}, nil
 }
@@ -326,6 +328,9 @@ func resourceStashEntryCustomizeDiff(_ context.Context, d *schema.ResourceDiff, 
 	sensitive := d.Get("sensitive_value").(string) != ""
 	if raw := d.GetRawConfig(); !raw.IsNull() && raw.Type().IsObjectType() {
 		sensitive = !raw.GetAttr("sensitive_value").IsNull()
+	}
+	if key := d.Get("key").(string); sensitive && strings.HasPrefix(key, "md/") {
+		return fmt.Errorf("%s is a well-known key and cannot be sensitive: set value, not sensitive_value", key)
 	}
 	if d.Get("sensitive").(bool) != sensitive {
 		return d.SetNew("sensitive", sensitive)
