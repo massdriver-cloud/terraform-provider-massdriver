@@ -143,6 +143,7 @@ func TestParseStashEntryID(t *testing.T) {
 		{id: "project:/release", wantErr: true},
 		{id: "project:ecomm/", wantErr: true},
 		{id: "bucket:ecomm/release", wantErr: true},
+		{id: "component:ecomm-db/release", wantErr: true},
 		{id: "project:ecomm/bad key", wantErr: true},
 	}
 

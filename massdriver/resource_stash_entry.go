@@ -36,7 +36,6 @@ const stashAlphaNotice = "Alpha: this resource can change or be removed at any t
 var stashScopeKinds = []stash.ScopeKind{
 	stash.ScopeProject,
 	stash.ScopeEnvironment,
-	stash.ScopeComponent,
 	stash.ScopeInstance,
 	stash.ScopeDeployment,
 }
@@ -62,19 +61,18 @@ func stashScopeDescriptions() map[stash.ScopeKind]string {
 	return map[stash.ScopeKind]string{
 		stash.ScopeProject:     "Identifier of the project whose stash holds the entry, such as `ecomm`.",
 		stash.ScopeEnvironment: "Identifier of the environment whose stash holds the entry, such as `ecomm-prod`.",
-		stash.ScopeComponent:   "Identifier of the component whose stash holds the entry, such as `ecomm-db`.",
 		stash.ScopeInstance:    "Identifier of the instance whose stash holds the entry, such as `ecomm-prod-db`.",
 		stash.ScopeDeployment:  "UUID of the deployment whose stash holds the entry. Inside a bundle deployment, this is the `MASSDRIVER_DEPLOYMENT_ID` environment variable.",
 	}
 }
 
-// stashScopeSchema returns the five scope attributes. Exactly one is set.
+// stashScopeSchema returns the four scope attributes. Exactly one is set.
 func stashScopeSchema(forceNew bool) map[string]*schema.Schema {
 	names := stashScopeNames()
 	out := make(map[string]*schema.Schema, len(names))
 	for kind, desc := range stashScopeDescriptions() {
 		out[string(kind)] = &schema.Schema{
-			Description:  desc + " Set exactly one of `project`, `environment`, `component`, `instance`, or `deployment`.",
+			Description:  desc + " Set exactly one of `project`, `environment`, `instance`, or `deployment`.",
 			Type:         schema.TypeString,
 			Optional:     true,
 			ForceNew:     forceNew,
@@ -152,7 +150,7 @@ func resourceStashEntry() *schema.Resource {
 
 	return &schema.Resource{
 		Description: stashAlphaNotice + "\n\n" +
-			"An entry in the Massdriver stash of a project, environment, component, instance, or deployment. " +
+			"An entry in the Massdriver stash of a project, environment, instance, or deployment. " +
 			"A write replaces the whole entry. Creating this resource overwrites an entry that already has the key. " +
 			"Changing the scope or the key replaces the entry. Changing an immutable entry deletes it and writes it again. " +
 			"Do not use `create_before_destroy` with this resource: the old and new entries have the same key, so deleting the old entry deletes the new one.",
@@ -407,7 +405,7 @@ func stashScopeFromData(d interface{ Get(string) any }) (stash.Scope, error) {
 			return stash.Scope{Kind: kind, ID: id}, nil
 		}
 	}
-	return stash.Scope{}, errors.New("exactly one of project, environment, component, instance, or deployment must be set")
+	return stash.Scope{}, errors.New("exactly one of project, environment, instance, or deployment must be set")
 }
 
 // stashEntryID is `<kind>:<scope-id>/<key>`.
