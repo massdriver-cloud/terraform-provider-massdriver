@@ -52,7 +52,7 @@ func dataSourceStashEntries() *schema.Resource {
 
 	return &schema.Resource{
 		Description: stashDataSourceAlphaNotice + "\n\n" +
-			"Lists the entries in the Massdriver stash of a project, environment, component, instance, or deployment. " +
+			"Lists the entries in the Massdriver stash of a project, environment, instance, or deployment. " +
 			"Stashes do not inherit: an instance's list does not hold its environment's entries.",
 
 		ReadContext: dataSourceStashEntriesRead,

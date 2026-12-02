@@ -75,7 +75,7 @@ func dataSourceStashEntry() *schema.Resource {
 
 	return &schema.Resource{
 		Description: stashDataSourceAlphaNotice + "\n\n" +
-			"Reads one entry from the Massdriver stash of a project, environment, component, instance, or deployment. " +
+			"Reads one entry from the Massdriver stash of a project, environment, instance, or deployment. " +
 			"Fails when the entry does not exist or has expired. Stashes do not inherit: to read an environment's entry, set `environment`, not `instance`.",
 
 		ReadContext: dataSourceStashEntryRead,

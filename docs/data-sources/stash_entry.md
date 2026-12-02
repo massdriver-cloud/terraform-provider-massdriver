@@ -4,14 +4,14 @@ page_title: "massdriver_stash_entry Data Source - massdriver"
 subcategory: ""
 description: |-
   Alpha: this data source can change or be removed at any time.
-  Reads one entry from the Massdriver stash of a project, environment, component, instance, or deployment. Fails when the entry does not exist or has expired. Stashes do not inherit: to read an environment's entry, set environment, not instance.
+  Reads one entry from the Massdriver stash of a project, environment, instance, or deployment. Fails when the entry does not exist or has expired. Stashes do not inherit: to read an environment's entry, set environment, not instance.
 ---
 
 # massdriver_stash_entry (Data Source)
 
 Alpha: this data source can change or be removed at any time.
 
-Reads one entry from the Massdriver stash of a project, environment, component, instance, or deployment. Fails when the entry does not exist or has expired. Stashes do not inherit: to read an environment's entry, set `environment`, not `instance`.
+Reads one entry from the Massdriver stash of a project, environment, instance, or deployment. Fails when the entry does not exist or has expired. Stashes do not inherit: to read an environment's entry, set `environment`, not `instance`.
 
 ## Example Usage
 
@@ -43,11 +43,10 @@ locals {
 
 ### Optional
 
-- `component` (String) Identifier of the component whose stash holds the entry, such as `ecomm-db`. Set exactly one of `project`, `environment`, `component`, `instance`, or `deployment`.
-- `deployment` (String) UUID of the deployment whose stash holds the entry. Inside a bundle deployment, this is the `MASSDRIVER_DEPLOYMENT_ID` environment variable. Set exactly one of `project`, `environment`, `component`, `instance`, or `deployment`.
-- `environment` (String) Identifier of the environment whose stash holds the entry, such as `ecomm-prod`. Set exactly one of `project`, `environment`, `component`, `instance`, or `deployment`.
-- `instance` (String) Identifier of the instance whose stash holds the entry, such as `ecomm-prod-db`. Set exactly one of `project`, `environment`, `component`, `instance`, or `deployment`.
-- `project` (String) Identifier of the project whose stash holds the entry, such as `ecomm`. Set exactly one of `project`, `environment`, `component`, `instance`, or `deployment`.
+- `deployment` (String) UUID of the deployment whose stash holds the entry. Inside a bundle deployment, this is the `MASSDRIVER_DEPLOYMENT_ID` environment variable. Set exactly one of `project`, `environment`, `instance`, or `deployment`.
+- `environment` (String) Identifier of the environment whose stash holds the entry, such as `ecomm-prod`. Set exactly one of `project`, `environment`, `instance`, or `deployment`.
+- `instance` (String) Identifier of the instance whose stash holds the entry, such as `ecomm-prod-db`. Set exactly one of `project`, `environment`, `instance`, or `deployment`.
+- `project` (String) Identifier of the project whose stash holds the entry, such as `ecomm`. Set exactly one of `project`, `environment`, `instance`, or `deployment`.
 
 ### Read-Only
 

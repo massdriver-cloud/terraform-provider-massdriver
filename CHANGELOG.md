@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Removed
+
+- The `component` argument of the **`massdriver_stash_entry`** resource and
+  the **`massdriver_stash_entry`** and **`massdriver_stash_entries`** data
+  sources. Massdriver no longer has a component stash. Use `project`,
+  `environment`, `instance`, or `deployment`. An import ID that starts with
+  `component:` is rejected.
+
 ## 2.8.0
 
 ### Added
