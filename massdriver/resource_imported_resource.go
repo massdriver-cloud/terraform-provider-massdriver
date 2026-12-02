@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -44,10 +45,11 @@ This resource is usable anywhere, not just inside a Massdriver bundle deployment
 				Required:    true,
 			},
 			"resource_type": {
-				Description: "ID of the resource type this resource is an instance of (e.g., `aws-iam-role`). Immutable after creation.",
-				Type:        schema.TypeString,
-				Required:    true,
-				ForceNew:    true,
+				Description:      "ID of the resource type this resource is an instance of (e.g., `aws-iam-role`). Immutable after creation.",
+				Type:             schema.TypeString,
+				Required:         true,
+				ForceNew:         true,
+				DiffSuppressFunc: suppressResourceTypeVersion,
 			},
 			"resource": {
 				Description: "JSON-encoded resource data conforming to the resource type's schema.",
@@ -141,4 +143,22 @@ func decodeImportedResourcePayload(s string) (map[string]any, error) {
 		return nil, fmt.Errorf("invalid JSON in resource: %w", err)
 	}
 	return payload, nil
+}
+
+// The API always returns the resource type as `identifier@version`. A
+// configuration that names the type without a version must not see that as a
+// change, or every plan would replace the resource.
+func suppressResourceTypeVersion(_, old, new string, _ *schema.ResourceData) bool {
+	if old == "" || new == "" {
+		return false
+	}
+	if strings.Contains(old, "@") && strings.Contains(new, "@") {
+		return old == new
+	}
+	return resourceTypeIdentifier(old) == resourceTypeIdentifier(new)
+}
+
+func resourceTypeIdentifier(id string) string {
+	identifier, _, _ := strings.Cut(id, "@")
+	return identifier
 }

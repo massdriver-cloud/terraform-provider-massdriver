@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fixed
+
+- **`massdriver_imported_resource`** no longer replaces the resource on every
+  plan when `resource_type` has no version, such as `aws-vpc`. The API returns
+  the type as `aws-vpc@0.0.0`, and the provider now treats the two as the same
+  type. A pinned version, such as `aws-vpc@1.0.0`, still has to match.
+
 ### Removed
 
 - The `component` argument of the **`massdriver_stash_entry`** resource and
