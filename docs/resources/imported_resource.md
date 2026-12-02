@@ -51,7 +51,7 @@ resource "massdriver_imported_resource" "external_network" {
 ### Required
 
 - `name` (String) Human-readable name for the resource.
-- `resource_type` (String) ID of the resource type this resource is an instance of (e.g., `aws-iam-role`). The version is optional: `aws-iam-role` matches any version, and `aws-iam-role@1.2.3` matches only that version. Immutable after creation.
+- `resource_type` (String) ID of the resource type this resource is an instance of (e.g., `aws-iam-role`). Without a version, the resource is created with the latest published version of the type and keeps that version: a later release of the type does not plan a replacement. With a version, such as `aws-iam-role@1.2.3`, the resource uses that version, and changing it replaces the resource. Immutable after creation.
 
 ### Optional
 

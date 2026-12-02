@@ -45,7 +45,7 @@ This resource is usable anywhere, not just inside a Massdriver bundle deployment
 				Required:    true,
 			},
 			"resource_type": {
-				Description:      "ID of the resource type this resource is an instance of (e.g., `aws-iam-role`). The version is optional: `aws-iam-role` matches any version, and `aws-iam-role@1.2.3` matches only that version. Immutable after creation.",
+				Description:      "ID of the resource type this resource is an instance of (e.g., `aws-iam-role`). Without a version, the resource is created with the latest published version of the type and keeps that version: a later release of the type does not plan a replacement. With a version, such as `aws-iam-role@1.2.3`, the resource uses that version, and changing it replaces the resource. Immutable after creation.",
 				Type:             schema.TypeString,
 				Required:         true,
 				ForceNew:         true,
@@ -145,9 +145,10 @@ func decodeImportedResourcePayload(s string) (map[string]any, error) {
 	return payload, nil
 }
 
-// The API always returns the resource type as `identifier@version`. A
-// configuration that names the type without a version must not see that as a
-// change, or every plan would replace the resource.
+// The API stores the resource type as `identifier@version`, resolving a bare
+// identifier to the latest version at create time. A configuration that names
+// the type without a version must not see the stored version as a change, or
+// every plan would replace the resource.
 func suppressResourceTypeVersion(_, old, new string, _ *schema.ResourceData) bool {
 	if old == "" || new == "" {
 		return false
