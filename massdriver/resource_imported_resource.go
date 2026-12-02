@@ -45,7 +45,7 @@ This resource is usable anywhere, not just inside a Massdriver bundle deployment
 				Required:    true,
 			},
 			"resource_type": {
-				Description:      "ID of the resource type this resource is an instance of (e.g., `aws-iam-role`). Immutable after creation.",
+				Description:      "ID of the resource type this resource is an instance of (e.g., `aws-iam-role`). The version is optional: `aws-iam-role` matches any version, and `aws-iam-role@1.2.3` matches only that version. Immutable after creation.",
 				Type:             schema.TypeString,
 				Required:         true,
 				ForceNew:         true,
