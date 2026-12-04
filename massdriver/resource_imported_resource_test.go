@@ -263,3 +263,22 @@ func TestResourceImportedResourceSchema(t *testing.T) {
 		t.Error("resource should be Optional+Sensitive")
 	}
 }
+
+func TestSuppressResourceTypeVersion(t *testing.T) {
+	cases := []struct {
+		old, new string
+		want     bool
+	}{
+		{"aws-vpc@0.0.0", "aws-vpc", true},
+		{"aws-vpc", "aws-vpc@0.0.0", true},
+		{"aws-vpc@1.2.3", "aws-vpc@1.2.3", true},
+		{"aws-vpc@1.2.3", "aws-vpc@2.0.0", false},
+		{"aws-vpc@0.0.0", "gcp-network", false},
+		{"", "aws-vpc", false},
+	}
+	for _, c := range cases {
+		if got := suppressResourceTypeVersion("resource_type", c.old, c.new, nil); got != c.want {
+			t.Errorf("suppressResourceTypeVersion(%q, %q) = %v, want %v", c.old, c.new, got, c.want)
+		}
+	}
+}
